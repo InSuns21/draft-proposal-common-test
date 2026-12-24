@@ -33,3 +33,18 @@ test('exam HTML omits answers; answer page omits problem prompt',()=>{
  assert.ok(!answer.includes(esc(x.prompt)));
  assert.ok(answer.includes(esc(x.answer)));
 });
+
+import {loadGuides,validateGuides} from '../scripts/guides.mjs';
+import {guidePath,subjectGuide,languagePath,languageGuide} from '../src/templates.mjs';
+test('all subjects and both audience guides are complete',async()=>{
+ const {guides,language}=await loadGuides();
+ for(const [s,g] of Object.entries(guides)) for(const a of ['student','teacher']){
+  const html=subjectGuide(guidePath(s,a),s,g,a);
+  assert.ok(html.includes('シラバス・試験範囲'));
+  assert.ok(html.includes('資料・誘導を与える発展領域'));
+  assert.ok(html.includes(a==='teacher'?'授業・出題設計':'学習方法'));
+ }
+ for(const a of ['student','teacher'])assert.ok(languageGuide(languagePath(a),language,a).includes('語学の取り扱い'));
+ const broken=structuredClone(guides);broken.science.units=[];
+ assert.throws(()=>validateGuides(broken,language));
+});

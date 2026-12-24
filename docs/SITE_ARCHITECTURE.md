@@ -18,3 +18,6 @@ content/exams/<edition>/edition.json と science/reason/culture/human の exam.j
 
 CIは単体テスト、コンテンツ検証、静的生成、Playwrightを実行する。E2Eはプロジェクトパス下でリンク、4科目、数式、SVG、折り畳み、問題と解答の分離、モバイル、印刷CSSを確認する。内容の学術的・採点上のレビューは別途必要。
 Pagesはmainへのpushまたは手動ワークフローでデプロイする。初回はリポジトリのPages設定でGitHub Actionsを選択する。依存関係はCIで実際に生成したpackage-lock.jsonで固定。Playwright 1.56.1が対応するUbuntu 24.04をCI・Pagesで使用する。CIのアーティファクトから静的プレビューとスクリーンショットを取得できる。
+
+## 科目案内
+`content/guides/` のJSONから4科目×2読者の案内と語学方針2ページを生成する。科目案内は共通データを用い、受験生には学習方法、教員には指導・出題・採点の詳細を表示する。トップ、科目一覧、読者切替から到達可能。CIで構造・全ページのリンク・モバイル幅を確認する。

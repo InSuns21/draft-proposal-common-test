@@ -5,24 +5,26 @@ export const href = (from,to) => {
   const rel=path.posix.relative(path.posix.dirname(from),to);
   return rel || path.posix.basename(to);
 };
-const link=(from,to,label,cls='')=>'<a'+(cls?' class="'+esc(cls)+'"':'')+' href="'+esc(href(from,to))+'">'+esc(label)+'</a>';
+export const link=(from,to,label,cls='')=>'<a'+(cls?' class="'+esc(cls)+'"':'')+' href="'+esc(href(from,to))+'">'+esc(label)+'</a>';
 export const editionPath=e=>'exams/'+e.id+'/index.html';
 export const examPath=(e,s,mode='learn')=>'exams/'+e.id+'/'+s+'/'+({learn:'index',exam:'exam',answers:'answers'}[mode])+'.html';
 export const subjectPath=s=>'subjects/'+s+'/index.html';
+export const guidePath=(s,a)=>'subjects/'+s+'/'+a+'.html';
+export const languagePath=a=>'language/'+a+'.html';
 const notice='<p class="notice">非公式の架空試験・教材です。実際の大学入学共通テストとは無関係です。</p>';
 export function page(route,title,body,{math=false}={}){
   const asset=p=>esc(href(route,p));
-  return '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+' | 共通テスト試案</title><link rel="stylesheet" href="'+asset('assets/site.css')+'"><script defer src="'+asset('assets/site.js')+'"></script>'+(math?'<script defer src="'+asset('assets/mathjax-config.js')+'"></script><script defer src="'+asset('vendor/mathjax/tex-chtml.js')+'"></script>':'')+'</head><body><a class="skip" href="#main">本文へ</a><header class="site-header"><div class="wrap">'+link(route,'index.html','共通テスト試案','brand')+'<nav aria-label="科目一覧">'+Object.entries(subjects).map(([s,n])=>link(route,subjectPath(s),n)).join('')+'</nav></div></header><main id="main" class="wrap">'+body+'</main><footer class="wrap site-footer">'+notice+'</footer></body></html>\n';
+  return '<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+' | 共通テスト試案</title><link rel="stylesheet" href="'+asset('assets/site.css')+'"><script defer src="'+asset('assets/site.js')+'"></script>'+(math?'<script defer src="'+asset('assets/mathjax-config.js')+'"></script><script defer src="'+asset('vendor/mathjax/tex-chtml.js')+'"></script>':'')+'</head><body><a class="skip" href="#main">本文へ</a><header class="site-header"><div class="wrap">'+link(route,'index.html','共通テスト試案','brand')+'<nav aria-label="科目一覧">'+Object.entries(subjects).map(([s,n])=>link(route,subjectPath(s),n)).join('')+link(route,languagePath('student'),'語学')+'</nav></div></header><main id="main" class="wrap">'+body+'</main><footer class="wrap site-footer">'+notice+'</footer></body></html>\n';
 }
 const card=(from,to,title,desc)=>'<article class="card"><h2>'+link(from,to,title)+'</h2><p>'+esc(desc)+'</p></article>';
-export function home(route,editions){
- return page(route,'トップ','<section class="hero"><p class="eyebrow">DRAFT PROPOSAL</p><h1>共通テスト試案</h1><p class="lead">世界を理解し、考え、表現し、社会を問う。</p>'+notice+'<p>科学・理性・文化・人間の4科目、全問記述式の試験構想。資料を読み、根拠を示して解答する力を重視します。</p></section><h2>年度・試験一覧</h2><div class="cards">'+editions.map(e=>card(route,editionPath(e),e.title,e.theme+' — '+e.description)).join('')+'</div><h2>科目別に探す</h2><div class="cards">'+Object.entries(subjects).map(([s,n])=>card(route,subjectPath(s),n,{science:'観測・数理・科学的推論',reason:'概念・論証・反論',culture:'作品・表現・解釈',human:'歴史・制度・社会'}[s])).join('')+'</div><section class="card"><h2>試験方式（構想）</h2><p>各科目300分・全問記述式。科学の配点は他科目の2倍を想定しています。動作確認版は短いサンプルです。</p></section>');
+export function home(route,editions,guides){
+ return page(route,'トップ','<section class="hero"><p class="eyebrow">DRAFT PROPOSAL</p><h1>共通テスト試案</h1><p class="lead">世界を理解し、考え、表現し、社会を問う。</p>'+notice+'<p>科学・理性・文化・人間の4科目、全問記述式の試験構想。資料を読み、根拠を示して解答する力を重視します。</p></section><h2>科目のコンセプト・シラバス・試験範囲</h2><p>受験生向けの学習案内と、教員向けの授業・出題・採点方針を公開しています。</p><div class="cards">'+Object.entries(subjects).map(([s,n])=>guideCard(route,s,n,guides[s])).join('')+'</div><section class="card"><h2>語学の取り扱い</h2><p>4科目に組み込む日本語・英語・その他の言語の方針。</p>'+audienceLinks(route,languagePath('student'),languagePath('teacher'))+'</section><h2>年度・試験一覧</h2><div class="cards">'+editions.map(e=>card(route,editionPath(e),e.title,e.theme+' — '+e.description)).join('')+'</div><h2>科目別に探す</h2><div class="cards">'+Object.entries(subjects).map(([s,n])=>card(route,subjectPath(s),n,{science:'観測・数理・科学的推論',reason:'概念・論証・反論',culture:'作品・表現・解釈',human:'歴史・制度・社会'}[s])).join('')+'</div><section class="card"><h2>試験方式（構想）</h2><p>各科目300分・全問記述式。科学の配点は他科目の2倍を想定しています。動作確認版は短いサンプルです。</p></section>');
 }
 export function editionPage(route,e){
  return page(route,e.title,'<p class="eyebrow">年度・試験一覧</p><h1>'+esc(e.title)+'</h1><p class="lead">テーマ：'+esc(e.theme)+'</p><p>'+esc(e.description)+'</p><div class="cards">'+Object.entries(e.exams).map(([s,x])=>card(route,examPath(e,s),subjects[s]+' — '+x.title,x.minutes+'分・'+x.points+'点')).join('')+'</div>');
 }
-export function subjectPage(route,s,editions){
- return page(route,subjects[s],'<p class="eyebrow">科目別一覧</p><h1>'+esc(subjects[s])+'</h1><div class="cards">'+editions.map(e=>card(route,examPath(e,s),e.title+' — '+e.exams[s].title,e.theme+' / '+e.exams[s].minutes+'分')).join('')+'</div>');
+export function subjectPage(route,s,editions,g){
+ return page(route,subjects[s],'<p class="eyebrow">科目別一覧</p><h1>'+esc(subjects[s])+'</h1><p class="lead">'+esc(g.concept)+'</p><p>'+esc(g.intro)+'</p><section class="card"><h2>コンセプト・シラバス・試験範囲</h2>'+audienceLinks(route,guidePath(s,'student'),guidePath(s,'teacher'))+'</section><h2>問題・想定解答</h2><div class="cards">'+editions.map(e=>card(route,examPath(e,s),e.title+' — '+e.exams[s].title,e.theme+' / '+e.exams[s].minutes+'分')).join('')+'</div>');
 }
 function sourceHtml(route,g,s){
  const id='source-'+g.id+'-'+s.id;
@@ -41,4 +43,25 @@ export function examPage(route,e,s,mode){
  const toc='<nav class="toc" aria-label="大問目次"><h2>目次</h2>'+x.groups.map(g=>'<a href="#group-'+esc(g.id)+'">大問'+esc(g.id)+'　'+esc(g.title)+'</a>').join('')+'</nav>';
  const groups=x.groups.map(g=>'<article class="group card" id="group-'+esc(g.id)+'"><h2>大問'+esc(g.id)+'　'+esc(g.title)+'</h2>'+(mode!=='answers'?'<p>'+esc(g.intro)+'</p>'+g.sources.map(s=>sourceHtml(route,g,s)).join(''):'')+g.questions.map(q=>'<section class="question" id="q-'+esc(q.id)+'"><h3>問'+esc(q.id)+' <span class="meta">'+q.points+'点・'+q.minutes+'分</span></h3>'+(mode!=='answers'?'<p class="prompt">'+esc(q.prompt)+'</p><p class="meta">参照資料：'+q.sourceIds.map(id=>'<a href="#source-'+esc(g.id)+'-'+esc(id)+'">'+esc(id)+'</a>').join('、')+'</p>':'')+(mode!=='exam'?answerHtml(q,mode):'')+'</section>').join('')+'</article>').join('');
  return page(route,subjects[s]+' '+label,head+controls+toc+groups,{math:true});
+}
+
+const audienceLinks=(route,student,teacher)=>'<div class="guide-links">'+link(route,student,'受験生向け','guide-link')+link(route,teacher,'教員向け','guide-link')+'</div>';
+const guideCard=(route,s,n,g)=>'<article class="card"><h3>'+link(route,subjectPath(s),n)+'</h3><p>'+esc(g.concept)+'</p>'+audienceLinks(route,guidePath(s,'student'),guidePath(s,'teacher'))+'</article>';
+const bullets=items=>'<ul class="guide-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+const section=(id,title,body)=>'<section class="card guide-section" id="'+id+'"><h2>'+title+'</h2>'+body+'</section>';
+const guideToc=items=>'<nav class="toc" aria-label="案内の目次"><h2>目次</h2>'+items.map(([id,title])=>'<a href="#'+id+'">'+title+'</a>').join('')+'</nav>';
+const switcher=(route,student,teacher,a)=>'<nav class="modes guide-switch" aria-label="対象読者">'+(a==='student'?'<span aria-current="page">受験生向け</span>':link(route,student,'受験生向け'))+(a==='teacher'?'<span aria-current="page">教員向け</span>':link(route,teacher,'教員向け'))+'<button type="button" data-print>印刷</button></nav>';
+const scopeNote='<p class="notice">出題範囲は試案です。すべての分野が毎年度出題されるわけではありません。基礎事項は事前の学習を想定し、専門的・未習の発展事項は必要な資料や定義を提示します。現行の大学入学共通テストの公式範囲ではありません。</p>';
+export function subjectGuide(route,s,g,a){
+ const teacher=a==='teacher', who=teacher?'教員向け':'受験生向け';
+ const units='<div class="guide-units">'+g.units.map((u,i)=>'<article class="guide-unit"><h3>'+String(i+1).padStart(2,'0')+'　'+esc(u.title)+'</h3><dl><dt>事前に学習する基礎</dt><dd>'+esc(u.base)+'</dd><dt>資料・誘導を与える発展領域</dt><dd>'+esc(u.extension)+'</dd><dt>'+ (teacher?'授業・評価活動':'できるようになりたいこと')+'</dt><dd>'+esc(u.activity)+'</dd></dl></article>').join('')+'</div>';
+ const assess='<dl class="guide-assessment">'+g.assessment.map(x=>'<dt>'+esc(x.criterion)+'</dt><dd>'+esc(x.evidence)+'</dd>').join('')+'</dl>';
+ const nav=[['concept','科目のコンセプト'],['goals','到達目標'],['scope','シラバス・試験範囲'],[teacher?'teaching':'study',teacher?'授業・出題設計':'学習方法'],['assessment',teacher?'採点・評価基準':'試験で評価する力'],['examples','テーマ・出題例'],['language','語学の取り扱い']];
+ const body='<p class="print-notice">共通テスト試案 — 非公式の架空試験・教材</p><p class="breadcrumb">'+link(route,subjectPath(s),subjects[s])+' / '+who+'</p><p class="eyebrow">SUBJECT GUIDE / '+who+'</p><h1>'+subjects[s]+' — '+who+'</h1><p class="lead">'+esc(g.concept)+'</p><p class="meta">試案 v0.1 ｜ 300分・全問記述式 ｜ 配点比 '+(s==='science'?'2':'1')+'</p>'+switcher(route,guidePath(s,'student'),guidePath(s,'teacher'),a)+guideToc(nav)+section('concept','科目のコンセプト','<p>'+esc(g.intro)+'</p>')+section('goals','到達目標',bullets(g.goals))+section('scope','シラバス・試験範囲',scopeNote+units)+section(teacher?'teaching':'study',teacher?'授業・出題設計':'学習方法',bullets(teacher?g.teaching:g.study))+section('assessment',teacher?'採点・評価基準':'試験で評価する力',assess+'<p>配点は設問ごとに定めます。妥当な別解と部分点を認めます。</p>'+(teacher?'<h3>避けるべき出題・評価</h3>'+bullets(g.avoid)+'<h3>実施前の検証</h3><p>資料の正確さ、専門的前提の提示、300分の時間配分、答案量、複数の試解・採点結果を確認する。例示した領域を毎年度すべて網羅する必要はない。</p>':''))+section('examples','テーマ・出題例','<p class="meta">以下は候補であり、出題年度を予告するものではありません。</p>'+bullets(g.examples))+section('language','語学の取り扱い','<p>日本語を基本とし、英文資料や英語解答を用いる場合があります。'+link(route,languagePath(a),'語学方針（'+who+'）')+'</p>')+'<p>'+link(route,subjectPath(s),'科目一覧・問題へ戻る')+'</p>';
+ return page(route,subjects[s]+' '+who,body);
+}
+export function languageGuide(route,l,a){
+ const teacher=a==='teacher',who=teacher?'教員向け':'受験生向け';
+ const rows=l[a].map(([title,desc])=>'<article class="guide-unit"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p></article>').join('');
+ return page(route,'語学 '+who,'<p class="print-notice">共通テスト試案 — 非公式の架空試験・教材</p><p class="eyebrow">LANGUAGE POLICY / '+who+'</p><h1>語学の取り扱い — '+who+'</h1><p class="lead">'+esc(l.concept)+'</p><p class="meta">試案 v0.1 ｜ 全科目共通方針</p>'+switcher(route,languagePath('student'),languagePath('teacher'),a)+guideToc([['concept','基本方針'],['scope',teacher?'設計・指導・採点':'学習範囲・解答方法'],['examples','各科目での扱い']])+section('concept','基本方針','<p>'+esc(l.intro)+'</p>')+section('scope',teacher?'設計・指導・採点':'学習範囲・解答方法',rows)+section('examples','各科目での扱い','<dl class="guide-assessment">'+Object.entries(subjects).map(([s,n])=>'<dt>'+link(route,guidePath(s,a),n)+'</dt><dd>'+esc(l.examples[s])+'</dd>').join('')+'</dl>'));
 }
