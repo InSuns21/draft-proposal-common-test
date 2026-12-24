@@ -34,7 +34,7 @@ npm run serve
 - `npm run build`: 静的HTML生成
 - `npm run test:e2e`: Chromiumによる生成済みサイトの検査
 - `npm run check`: 単体テスト・検証・生成・E2E
-- GitHub ActionsのCIはPRとmainで実行。Pages公開はPhase 4を想定し手動実行（Settings → Pages → Source を GitHub Actions に設定後）。公開ワークフローでも検証を行います。
+- GitHub ActionsのCIはPRとmainで実行。Pages公開はmainへのpushで自動実行し、手動実行も可能です（初回は Settings → Pages → Source を GitHub Actions に設定）。公開ワークフローでも検証を行います。
 - 依存関係はCIで生成したロックファイルで固定。CI成功時には静的プレビュー、検証用スクリーンショットをActionsのアーティファクトとして保存。
 
 サイト設計の詳細: [SITE_ARCHITECTURE.md](docs/SITE_ARCHITECTURE.md)
