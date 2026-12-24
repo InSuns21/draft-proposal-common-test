@@ -75,6 +75,23 @@ try{
    assert.equal(await page.locator('details[open]').count(),0);
   }
  }
+ // Check audience switches, content and narrow-screen layout on every guide.
+ for(const s of [...Object.keys(subjects),'language']){
+  const route=s==='language'?base+'language/':base+'subjects/'+s+'/';
+  await page.goto(route+'student.html');
+  assert.ok((await page.locator('h1').textContent()).includes('受験生向け'));
+  for(const audience of ['student','teacher']){
+   if(audience==='teacher')await page.getByRole('navigation',{name:'対象読者'}).getByRole('link',{name:'教員向け',exact:true}).click();
+   assert.ok((await page.locator('h1').textContent()).includes(audience==='student'?'受験生向け':'教員向け'));
+   assert.ok(await page.locator('#scope .guide-unit').count()>=4);
+   await page.setViewportSize({width:375,height:812});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'guide mobile overflow '+s+' '+audience);
+   await page.setViewportSize({width:1280,height:900});
+   await page.screenshot({path:'test-results/guide-'+s+'-'+audience+'.png',fullPage:true});
+  }
+  await page.getByRole('navigation',{name:'対象読者'}).getByRole('link',{name:'受験生向け',exact:true}).click();
+  assert.ok(page.url().endsWith('/student.html'));
+ }
  // Crawl local HTML links and fragments, including the project URL prefix.
  const seen=new Set(), queue=[base];
  while(queue.length){
@@ -90,7 +107,7 @@ try{
    u.hash='';if(!seen.has(u.href))queue.push(u.href);
   }
  }
- assert.ok(seen.size>=18,'incomplete crawl');
+ assert.ok(seen.size>=28,'incomplete crawl');
  assert.deepEqual(errors,[]);
  console.log('E2E OK: '+seen.size+' routes; 4 subjects, MathJax, SVG, mobile, print, answers');
 }finally{await browser?.close();await new Promise(resolve=>http.close(resolve))}

@@ -40,3 +40,7 @@ npm run serve
 サイト設計の詳細: [SITE_ARCHITECTURE.md](docs/SITE_ARCHITECTURE.md)
 
 印刷ボタンはMathJaxの描画とフォントの読み込みを待ってから印刷を開始します。問題・解答冊子の両方をA4印刷用CSSで検証します。
+
+## 科目案内・語学
+
+各科目の受験生向け・教員向けシラバスと、全科目共通の語学方針を公開サイトで閲覧できます。原稿は `content/guides/subjects.json` と `content/guides/language.json`。試験制度の細部は暫定です。
