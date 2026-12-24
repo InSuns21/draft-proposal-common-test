@@ -22,7 +22,7 @@ Phase 1では静的サイト基盤と4科目の短い動作確認用サンプル
 Node.js 22、npm が必要です。
 
 ```sh
-npm install --ignore-scripts --no-audit --no-fund
+npm ci --ignore-scripts --no-audit --no-fund
 npx playwright install chromium
 npm run check
 npm run serve
@@ -35,6 +35,6 @@ npm run serve
 - `npm run test:e2e`: Chromiumによる生成済みサイトの検査
 - `npm run check`: 単体テスト・検証・生成・E2E
 - GitHub ActionsのCIはPRとmainで実行。Pages公開はPhase 4を想定し手動実行（Settings → Pages → Source を GitHub Actions に設定後）。公開ワークフローでも検証を行います。
-- 依存関係は直接依存のバージョンを固定。ロックファイルはnpmに接続できる環境で生成し、次のPRでコミットすること。
+- 依存関係はCIで生成したロックファイルで固定。CI成功時には静的プレビュー、検証用スクリーンショットをActionsのアーティファクトとして保存。
 
 サイト設計の詳細: [SITE_ARCHITECTURE.md](docs/SITE_ARCHITECTURE.md)

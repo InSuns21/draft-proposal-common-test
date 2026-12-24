@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {server} from '../scripts/serve.mjs';
 import {loadContent,subjects} from '../scripts/content.mjs';
@@ -11,12 +12,14 @@ const base='http://127.0.0.1:'+http.address().port+prefix;
 let browser;
 try{
  browser=await chromium.launch({headless:true});
+ await mkdir('test-results',{recursive:true});
  const page=await browser.newPage({viewport:{width:1280,height:900}});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
  await page.goto(base);
  assert.equal(await page.locator('h1').textContent(),'共通テスト試案');
+ await page.screenshot({path:'test-results/home.png',fullPage:true});
  for(const s of Object.keys(subjects)){
   await page.getByRole('navigation',{name:'科目一覧'}).getByRole('link',{name:subjects[s],exact:true}).click();
   assert.equal(await page.locator('h1').textContent(),subjects[s]);
@@ -35,8 +38,10 @@ try{
    }
    await page.getByRole('button',{name:'解答を全開'}).click();
    assert.equal(await page.locator('details[open]').count(),await details.count());
+   await page.screenshot({path:'test-results/'+edition.id+'-'+s+'-desktop.png',fullPage:true});
    await page.setViewportSize({width:375,height:812});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow '+s);
+   await page.screenshot({path:'test-results/'+edition.id+'-'+s+'-mobile.png',fullPage:true});
    await page.getByRole('button',{name:'解答を全閉'}).click();
    assert.equal(await page.locator('details[open]').count(),0);
    await page.setViewportSize({width:1280,height:900});
@@ -46,11 +51,13 @@ try{
    assert.ok(await page.locator('.prompt').count()>0);
    await page.emulateMedia({media:'print'});
    assert.equal(await page.locator('.modes').isVisible(),false);
+   await page.pdf({path:'test-results/'+edition.id+'-'+s+'-exam.pdf',format:'A4',printBackground:false});
    await page.emulateMedia({media:'screen'});
    await page.getByRole('link',{name:'解答冊子',exact:true}).click();
    assert.ok(page.url().endsWith('/answers.html'));
    assert.equal(await page.locator('.prompt').count(),0);
    assert.ok(await page.locator('.answer-body').count()>0);
+   await page.pdf({path:'test-results/'+edition.id+'-'+s+'-answers.pdf',format:'A4',printBackground:false});
    await page.getByRole('link',{name:'学習',exact:true}).click();
    assert.equal(await page.locator('details[open]').count(),0);
   }

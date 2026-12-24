@@ -17,4 +17,4 @@ content/exams/<edition>/edition.json と science/reason/culture/human の exam.j
 ## 検証と公開
 
 CIは単体テスト、コンテンツ検証、静的生成、Playwrightを実行する。E2Eはプロジェクトパス下でリンク、4科目、数式、SVG、折り畳み、問題と解答の分離、モバイル、印刷CSSを確認する。内容の学術的・採点上のレビューは別途必要。
-Pagesは手動ワークフローでのみデプロイする。Phase 1の時点では公開を必須としない。依存バージョンは直接依存を固定し、npm lockfile生成はnpmアクセス可能な環境で行う。
+Pagesは手動ワークフローでのみデプロイする。Phase 1の時点では公開を必須としない。依存関係はCIで実際に生成したpackage-lock.jsonで固定。Playwright 1.56.1が対応するUbuntu 24.04をCI・Pagesで使用する。CIのアーティファクトから静的プレビューとスクリーンショットを取得できる。

@@ -26,7 +26,7 @@ export function subjectPage(route,s,editions){
 }
 function sourceHtml(route,g,s){
  const id='source-'+g.id+'-'+s.id;
- return '<section class="source" id="'+esc(id)+'"><h3>資料 '+esc(s.id)+'　'+esc(s.title)+'</h3><p>'+esc(s.text)+'</p>'+(s.figure?'<figure><img src="'+esc(href(route,'assets/'+s.figure.file))+'" alt="'+esc(s.figure.alt)+'"><figcaption>'+esc(s.figure.caption)+'</figcaption></figure>':'')+'<p class="meta">'+esc(s.note)+' ／ '+esc(s.creator)+' ／ '+esc(s.usage)+' ／ 確認日 '+esc(s.checked)+(s.url?' ／ <a href="'+esc(s.url)+'">出典</a>':'')+'</p></section>';
+ return '<section class="source" id="'+esc(id)+'"><h3>資料 '+esc(s.id)+'　'+esc(s.title)+'</h3><p>'+esc(s.text)+'</p>'+(s.figure?'<figure><img src="'+esc(href(route,'assets/'+s.figure.file))+'" alt="'+esc(s.figure.alt)+'"><figcaption>'+esc(s.figure.caption)+'</figcaption></figure>':'')+'<p class="meta">'+esc(s.note)+' ／ '+esc(s.creator)+' ／ '+esc(s.usage)+' ／ 確認日 '+esc(s.checked)+(s.publication?' ／ '+esc(s.publication):'')+(s.location?' ／ '+esc(s.location):'')+(s.url?' ／ <a href="'+esc(s.url)+'">出典</a>':'')+'</p></section>';
 }
 const rubricHtml=q=>'<table><caption>採点基準（'+q.points+'点）</caption><thead><tr><th scope="col">評価要素</th><th scope="col">満点</th><th scope="col">部分点</th><th scope="col">0点</th></tr></thead><tbody>'+q.rubric.map(r=>'<tr><td>'+esc(r.criterion)+'</td><td>'+r.points+'</td><td>'+esc(r.partial)+'</td><td>'+esc(r.zero)+'</td></tr>').join('')+'</tbody></table>';
 const sections=q=>[['想定解答','<p>'+esc(q.answer)+'</p>'],['詳細解説','<p>'+esc(q.explanation)+'</p>'],['採点基準・部分点',rubricHtml(q)],['別解・注意点','<p>'+esc(q.alternatives)+'</p>']];

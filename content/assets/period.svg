@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" role="img" aria-labelledby="t d">
-<title id="t">周期的な変位</title><desc id="d">時刻0秒、2秒、4秒で同じ位相に戻る模式図。</desc>
+<title id="t">周期的な変位</title><desc id="d">等間隔で同じ位相に戻る模式図。時間目盛は省略。</desc>
 <rect width="480" height="220" fill="white"/><g stroke="#52606d" stroke-width="1.5" fill="none"><path d="M52 25V180H450"/><path d="M52 105H450" stroke-dasharray="4 4"/><path d="M52 180v6M242 180v6M432 180v6"/></g>
 <path d="M52 105 C84 105 77 45 99.5 45 S124 105 147 105 S170 165 194.5 165 S220 105 242 105 S267 45 289.5 45 S314 105 337 105 S360 165 384.5 165 S410 105 432 105" fill="none" stroke="#165a79" stroke-width="3"/>
-<g fill="#192b39" font-family="sans-serif" font-size="14" paint-order="stroke fill" stroke="white" stroke-width="3" stroke-linejoin="round"><text x="11" y="18">変位</text><text x="52" y="201" text-anchor="middle">0</text><text x="242" y="201" text-anchor="middle">2</text><text x="432" y="201" text-anchor="middle">4</text><text x="445" y="170" text-anchor="end">時刻（秒）</text></g></svg>
+<g fill="#192b39" font-family="sans-serif" font-size="14" paint-order="stroke fill" stroke="white" stroke-width="3" stroke-linejoin="round"><text x="11" y="18">変位</text><text x="52" y="201" text-anchor="middle">0</text><text x="445" y="170" text-anchor="end">時刻</text></g></svg>

@@ -1,4 +1,4 @@
-import {mkdir,writeFile,cp,rm} from 'node:fs/promises';
+import {mkdir,writeFile,cp,rm,readdir} from 'node:fs/promises';
 import {loadContent,root,subjects} from './content.mjs';
 import {home,editionPage,subjectPage,examPage,editionPath,subjectPath,examPath} from '../src/templates.mjs';
 const editions=await loadContent();
@@ -14,6 +14,10 @@ await cp(new URL('src/assets/',root),new URL('assets/',out),{recursive:true});
 await cp(new URL('content/assets/',root),new URL('assets/',out),{recursive:true});
 await mkdir(new URL('vendor/',out),{recursive:true});
 await cp(new URL('node_modules/mathjax/es5/',root),new URL('vendor/mathjax/',out),{recursive:true});
+const mathjax=new URL('node_modules/mathjax/',root);
+const notices=(await readdir(mathjax)).filter(n=>/^(license|notice|copying)(\.|$)/i.test(n));
+if(!notices.some(n=>/^license(\.|$)/i.test(n))) throw new Error('MathJax license missing');
+for(const n of notices) await cp(new URL(n,mathjax),new URL('vendor/mathjax/'+n,out));
 await write('.nojekyll','');
 await write('index.html',home('index.html',editions));
 for(const s of Object.keys(subjects)){const r=subjectPath(s);await write(r,subjectPage(r,s,editions))}
