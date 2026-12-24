@@ -78,10 +78,19 @@ button:disabled { cursor: wait; }
 .reading-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--s6); align-items: start; }
 .reading-content { min-width: 0; max-width: 960px; }
 .reading-content > :first-child { margin-top: 0; }
-.toc { border: 1px solid var(--line); border-radius: var(--s2); padding: var(--s3) var(--s4); min-width: 0; }
+.toc { border: 1px solid var(--line); border-radius: var(--s2); padding: var(--s3); min-width: 0; }
 .toc summary { font-weight: 700; cursor: pointer; font-size: 1rem; }
 .toc nav { padding-top: var(--s2); }
-.toc a { display: block; padding: var(--s1) 0; overflow-wrap: anywhere; }
+.toc-list,.toc-sublist { list-style: none; margin: 0; padding: 0; }
+.toc-list > li + li { margin-top: var(--s1); }
+.toc-list > li > a { font-size: .9375rem; font-weight: 600; }
+.toc a { display: block; padding: var(--s2); line-height: 1.5; overflow-wrap: anywhere; border-left: 3px solid transparent; }
+.toc-sublist { margin: var(--s1) 0 var(--s2) var(--s3); padding-left: var(--s1); border-left: 1px solid var(--line); }
+.toc-sublist a { font-size: .875rem; padding: var(--s1) var(--s2); font-weight: 400; }
+.toc a[aria-current="location"] { background: var(--selected); border-left-color: var(--accent); font-weight: 700; }
+.toc a:hover { background: var(--surface); }
+.guide-unit,.question,.group { scroll-margin-top: var(--s4); }
+
 @media (min-width: 1024px) {
   .reading-layout { grid-template-columns: minmax(200px,240px) minmax(0,1fr); gap: var(--s8); }
   .toc { position: sticky; top: var(--s4); max-height: calc(100vh - var(--s8)); overflow: auto; }
@@ -128,6 +137,38 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width:
   .guide-unit dd,.guide-assessment dd { margin-bottom: var(--s3); }
   .source,.answer-body { padding: var(--s3); }
   .modes a,.modes [aria-current],button { padding: var(--s2); }
+}
+/* Homepage: exam navigation is primary; explanatory guides remain secondary. */
+.home-intro { padding-bottom: var(--s4); }
+.home-intro .home-disclaimer { margin-top: var(--s2); }
+main > .home-layout { max-width: none; }
+.home-layout { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: var(--s8); }
+.home-primary,.home-secondary { min-width: 0; }
+.home-layout h2 { margin: 0 0 var(--s2); }
+.home-primary h2 { font-size: 1.5rem; }
+.home-secondary h2 { font-size: 1.125rem; }
+.home-secondary > .meta { margin-bottom: var(--s2); }
+.exam-index,.exam-subject-links,.guide-index { list-style: none; margin: 0; padding: 0; }
+.exam-index { border-top: 1px solid var(--line); }
+.exam-index > li { padding: var(--s4) 0; border-bottom: 1px solid var(--line); }
+.exam-index h3 { margin: 0 0 var(--s2); font-size: 1.25rem; }
+.exam-index .meta { margin-bottom: var(--s2); }
+.exam-index p:not(.meta) { margin-bottom: var(--s3); }
+.exam-subject-links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+.exam-subject-links a { display: inline-block; font-weight: 700; padding: var(--s1) 0; }
+.home-method { margin-top: var(--s8); }
+.home-method h3 { margin: 0 0 var(--s2); font-size: 1.125rem; }
+.home-method p { color: var(--muted); font-size: .9375rem; }
+.home-secondary { border-top: 1px solid var(--line); padding-top: var(--s4); }
+.guide-index-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s1) var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--line); font-size: .9375rem; }
+.guide-index-name { font-weight: 600; }
+.guide-index-links { display: inline-flex; flex-wrap: wrap; gap: var(--s3); font-size: .875rem; }
+.guide-index-links a { padding-block: var(--s1); }
+.subject-guide-links { margin-top: var(--section-gap); }
+.subject-guide-links h2 { font-size: 1.125rem; }
+@media (min-width: 900px) {
+  .home-layout { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: var(--s8); }
+  .home-secondary { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 var(--s6); }
 }
 @page { size: A4; margin: 14mm 16mm; }
 @media print {
