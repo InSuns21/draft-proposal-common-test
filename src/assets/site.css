@@ -16,7 +16,7 @@
   --s6: 24px; --s8: 32px; --s12: 48px;
   --gutter: var(--s6);
   --section-gap: var(--s12);
-  font-family: "BIZ UDPGothic", "BIZ UDPゴシック", "Yu Gothic", Meiryo, "Noto Sans CJK JP", system-ui, sans-serif;
+  font-family: "Helvetica Neue", Arial, "BIZ UDPGothic", "BIZ UDPゴシック", "Yu Gothic", Meiryo, "Noto Sans CJK JP", system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.75;
   color: var(--ink);
@@ -59,7 +59,6 @@ h2 { font-size: 1.5rem; margin: var(--section-gap) 0 var(--s2); }
 h3 { font-size: 1.25rem; margin: var(--s6) 0 var(--s2); }
 p, ul, ol, dl { margin: 0 0 var(--s4); overflow-wrap: anywhere; }
 p:last-child, dl:last-child, ul:last-child { margin-bottom: 0; }
-.eyebrow { font-size: .8125rem; font-weight: 700; color: var(--muted); letter-spacing: .08em; margin: 0; }
 .lead { font-size: 1.125rem; }
 .notice,.meta,.breadcrumb { color: var(--muted); font-size: .875rem; }
 .notice { background: var(--surface); border-left: 3px solid var(--control-border); padding: var(--s3) var(--s4); }
@@ -144,15 +143,12 @@ mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width:
 }
 /* Homepage: exam navigation is primary; explanatory guides remain secondary. */
 .home-intro { padding-bottom: var(--s6); }
-.home-intro p:not(.eyebrow):not(.home-disclaimer) { margin-bottom: var(--s2); }
-.home-intro .home-disclaimer { margin: var(--s2) 0 0; }
 main > .home-layout { max-width: none; }
 .home-layout { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: var(--s8); }
 .home-primary,.home-secondary { min-width: 0; }
 .home-layout h2 { margin: 0 0 var(--s2); }
 .home-primary h2 { font-size: 1.5rem; }
 .home-secondary h2 { font-size: 1.125rem; }
-.home-secondary > .meta { margin-bottom: var(--s2); }
 .exam-index,.exam-subject-links,.guide-index { list-style: none; margin: 0; padding: 0; }
 .exam-index { border-top: 1px solid var(--line); }
 .exam-index > li { padding: var(--s4) 0; border-bottom: 1px solid var(--line); }
@@ -195,3 +191,7 @@ main > .home-layout { max-width: none; }
   h1,h2,h3,.guide-unit dt,.guide-assessment dt { break-after:avoid; }
   .guide-unit dl,.guide-assessment { display:block; }
 }
+
+.source-note { font-size: .9375rem; margin-top: var(--s2); }
+.source-credit { margin-top: var(--s2); }
+.site-disclaimer { margin: 0; }
