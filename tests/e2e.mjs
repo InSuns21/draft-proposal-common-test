@@ -185,6 +185,13 @@ try{
   }
  }
  assert.ok(seen.size>=28,'incomplete crawl');
+ // Screen disclaimer occurs once; print-only identification is separate.
+ for(const url of seen){
+  await page.goto(url);
+  assert.equal(await page.locator('.site-disclaimer').count(),1);
+  assert.equal(await page.locator('.eyebrow,.home-disclaimer').count(),0);
+  assert.ok(!(await page.locator('main').innerText()).includes('試案 v0.1'),'internal version label '+url);
+ }
  await auditLayouts(page,base);
  assert.deepEqual(errors,[]);
  console.log('E2E OK: '+seen.size+' routes; 4 subjects, MathJax, SVG, mobile, print, answers');
