@@ -92,6 +92,63 @@ try{
   await page.getByRole('navigation',{name:'対象読者'}).getByRole('link',{name:'受験生向け',exact:true}).click();
   assert.ok(page.url().endsWith('/student.html'));
  }
+ // DESIGN.md: test the actual page types in both themes and target widths.
+ const designRoutes=[
+  ['home',base],['subject',base+'subjects/science/'],
+  ...[...Object.keys(subjects),'language'].flatMap(s=>['student','teacher'].map(a=>[s+'-'+a,base+(s==='language'?'language/':'subjects/'+s+'/')+a+'.html'])),
+  ...Object.keys(subjects).flatMap(s=>['index','exam','answers'].map(m=>[s+'-'+m,base+'exams/'+editions[0].id+'/'+s+'/'+m+'.html']))
+ ];
+ for(const theme of ['light','dark'])for(const width of [360,1280]){
+  await page.emulateMedia({colorScheme:theme});
+  await page.setViewportSize({width,height:900});
+  for(const [name,url] of designRoutes){
+   await page.goto(url);
+   await page.evaluate(()=>document.fonts.ready);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'design overflow '+name+' '+theme+' '+width);
+   const colors=await page.evaluate(()=>{
+    const s=getComputedStyle(document.documentElement);
+    return {accent:s.getPropertyValue('--accent').trim(),paper:s.getPropertyValue('--paper').trim(),ink:s.getPropertyValue('--ink').trim(),scheme:s.colorScheme,header:document.querySelector('.site-header .wrap').getBoundingClientRect().left,main:document.querySelector('main.wrap').getBoundingClientRect().left};
+   });
+   assert.equal(colors.scheme,theme);
+   assert.equal(colors.accent,theme==='light'?'#155d78':'#9bd3e5');
+   assert.ok(Math.abs(colors.header-colors.main)<1,'misaligned header/main '+name);
+   const contrast=await page.evaluate(()=>{
+    const style=getComputedStyle(document.documentElement);
+    const lum=hex=>{const h=hex.trim().replace('#','');return [0,2,4].map((i)=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)};
+    const ratio=(a,b)=>{const x=lum(style.getPropertyValue(a)),y=lum(style.getPropertyValue(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+    return Math.min(ratio('--ink','--paper'),ratio('--muted','--paper'),ratio('--muted','--surface'),ratio('--accent','--paper'),ratio('--primary-ink','--primary'),ratio('--ink','--selected'));
+   });
+   assert.ok(contrast>=4.5,'low token contrast '+theme);
+   const toc=page.locator('details.toc');
+   if(await toc.count()){
+    assert.equal(await toc.evaluate(el=>el.open),width>=1024);
+    if(width<1024){await toc.locator('summary').focus();await page.keyboard.press('Enter');assert.equal(await toc.evaluate(el=>el.open),true)}
+    const first=toc.locator('a').first();const fragment=await first.getAttribute('href');
+    await first.focus();await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),fragment.slice(1));
+    if(width<1024)assert.equal(await toc.evaluate(el=>el.open),false);
+    else assert.ok(await page.evaluate(()=>document.querySelector('.toc').getBoundingClientRect().right<=document.querySelector('.reading-content').getBoundingClientRect().left),'toc not left');
+   }
+   if(name==='science-index'||name==='science-answers'){
+    await mathReady(page,true);
+    if(name==='science-index')await page.getByRole('button',{name:'解答を全開'}).click();
+    assert.equal(await page.locator('figure img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0&&getComputedStyle(i).backgroundColor==='rgb(255, 255, 255)')),true);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'open answer overflow');
+   }
+   if(['home','science-student','science-teacher','reason-student','culture-student','human-teacher','language-student','science-index','science-answers'].includes(name)){
+    await page.evaluate(()=>scrollTo(0,0));
+    await page.screenshot({path:'test-results/design-'+theme+'-'+width+'-'+name+'.png'});
+   }
+   if(name==='science-exam'||name==='science-answers'){
+    await page.emulateMedia({media:'print'});
+    assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+    assert.equal(await page.locator('.toc').isVisible(),false);
+    await page.emulateMedia({media:'screen'});
+   }
+  }
+ }
+ await page.emulateMedia({colorScheme:'light'});
+ await page.setViewportSize({width:1280,height:900});
  // Crawl local HTML links and fragments, including the project URL prefix.
  const seen=new Set(), queue=[base];
  while(queue.length){
