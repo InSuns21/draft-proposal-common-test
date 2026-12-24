@@ -7,6 +7,7 @@
 ## 制作文書
 
 - [AGENTS.md](AGENTS.md) — 作問・検証・開発の規約
+- [DESIGN.md](DESIGN.md) — UI・配色・明暗・余白・アクセシビリティの共通規約
 - [PLAN.md](PLAN.md) — サイト制作計画
 - [試験制度・科目仕様](docs/EXAM_SPEC.md)
 - [作問・想定解答テンプレート](docs/QUESTION_TEMPLATE.md)
