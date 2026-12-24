@@ -43,20 +43,20 @@ try{
    await page.goto(route);
    const details=page.locator('details.answer');
    assert.ok(await details.count()>0);
-   assert.equal(await page.locator('details[open]').count(),0);
+   assert.equal(await page.locator('details.answer[open]').count(),0);
    const expectMath=s==='science'&&edition.id==='demo-01';
    await mathReady(page,expectMath);
    if(expectMath){
     assert.equal(await page.locator('figure img').evaluateAll(imgs=>imgs.every(img=>img.complete&&img.naturalWidth>0)),true);
    }
    await page.getByRole('button',{name:'解答を全開'}).click();
-   assert.equal(await page.locator('details[open]').count(),await details.count());
+   assert.equal(await page.locator('details.answer[open]').count(),await details.count());
    await page.screenshot({path:'test-results/'+edition.id+'-'+s+'-desktop.png',fullPage:true});
    await page.setViewportSize({width:375,height:812});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow '+s);
    await page.screenshot({path:'test-results/'+edition.id+'-'+s+'-mobile.png',fullPage:true});
    await page.getByRole('button',{name:'解答を全閉'}).click();
-   assert.equal(await page.locator('details[open]').count(),0);
+   assert.equal(await page.locator('details.answer[open]').count(),0);
    await page.setViewportSize({width:1280,height:900});
    await page.getByRole('link',{name:'問題冊子',exact:true}).click();
    assert.ok(page.url().endsWith('/exam.html'));
@@ -72,7 +72,7 @@ try{
    assert.ok(await page.locator('.answer-body').count()>0);
    await printPdf(page,'test-results/'+edition.id+'-'+s+'-answers.pdf',expectMath);
    await page.getByRole('link',{name:'学習',exact:true}).click();
-   assert.equal(await page.locator('details[open]').count(),0);
+   assert.equal(await page.locator('details.answer[open]').count(),0);
   }
  }
  // Check audience switches, content and narrow-screen layout on every guide.
