@@ -48,3 +48,13 @@ test('all subjects and both audience guides are complete',async()=>{
  const broken=structuredClone(guides);broken.science.units=[];
  assert.throws(()=>validateGuides(broken,language));
 });
+
+import {assetHref,home} from '../src/templates.mjs';
+test('static asset URLs are content-versioned and adjacent guide links have fallback spacing',()=>{
+ assert.match(assetHref('index.html','assets/site.css'),/^assets\/site\.css\?v=[0-9a-f]{12}$/);
+ assert.match(assetHref('exams/demo-01/science/index.html','assets/site.js'),/^\.\.\/\.\.\/\.\.\/assets\/site\.js\?v=[0-9a-f]{12}$/);
+ assert.equal(assetHref('index.html','vendor/mathjax/tex-chtml.js'),'vendor/mathjax/tex-chtml.js');
+ const html=home('index.html',editions);
+ assert.ok(html.includes('</span> <span class="guide-index-links">'));
+ assert.ok(html.includes('受験生</a> <a href='));
+});

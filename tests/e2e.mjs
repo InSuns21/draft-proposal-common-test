@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {auditLayouts} from './layout-audit.mjs';
 import {server} from '../scripts/serve.mjs';
 import {loadContent,subjects} from '../scripts/content.mjs';
 const editions=await loadContent();
@@ -184,6 +185,7 @@ try{
   }
  }
  assert.ok(seen.size>=28,'incomplete crawl');
+ await auditLayouts(page,base);
  assert.deepEqual(errors,[]);
  console.log('E2E OK: '+seen.size+' routes; 4 subjects, MathJax, SVG, mobile, print, answers');
 }finally{await browser?.close();await new Promise(resolve=>http.close(resolve))}
