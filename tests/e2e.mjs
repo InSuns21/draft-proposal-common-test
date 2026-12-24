@@ -34,6 +34,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
  await page.goto(base);
+ assert.match(await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily),/^"?Helvetica Neue"?,\s*Arial,\s*"?BIZ UDPGothic"?/i,'Latin/Japanese font order');
  assert.equal(await page.locator('h1').textContent(),'共通テスト試案');
  assert.ok(await page.locator('.home-primary .exam-index > li').count()>0);
  assert.equal(await page.locator('.home-secondary .guide-index > li').count(),5);

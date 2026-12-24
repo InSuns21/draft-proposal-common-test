@@ -16,7 +16,7 @@
   --s6: 24px; --s8: 32px; --s12: 48px;
   --gutter: var(--s6);
   --section-gap: var(--s12);
-  font-family: "BIZ UDPGothic", "BIZ UDPゴシック", "Yu Gothic", Meiryo, "Noto Sans CJK JP", system-ui, sans-serif;
+  font-family: "Helvetica Neue", Arial, "BIZ UDPGothic", "BIZ UDPゴシック", "Yu Gothic", Meiryo, "Noto Sans CJK JP", system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.75;
   color: var(--ink);
