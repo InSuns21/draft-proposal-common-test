@@ -1,0 +1,23 @@
+{
+  "name": "draft-proposal-common-test",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-content.mjs",
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test:unit": "node --test tests/unit.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "check": "npm run test:unit && npm run validate && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "mathjax": "3.2.2"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}
