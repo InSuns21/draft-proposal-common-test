@@ -22,7 +22,7 @@ const notices=(await readdir(mathjax)).filter(n=>/^(license|notice|copying)(\.|$
 if(!notices.some(n=>/^license(\.|$)/i.test(n))) throw new Error('MathJax license missing');
 for(const n of notices) await cp(new URL(n,mathjax),new URL('vendor/mathjax/'+n,out));
 await write('.nojekyll','');
-await write('index.html',home('index.html',editions,guides));
+await write('index.html',home('index.html',editions));
 for(const s of Object.keys(subjects)){const r=subjectPath(s);await write(r,subjectPage(r,s,editions,guides[s]));for(const a of ['student','teacher']){const p=guidePath(s,a);await write(p,subjectGuide(p,s,guides[s],a))}}
 for(const a of ['student','teacher']){const p=languagePath(a);await write(p,languageGuide(p,language,a))}
 for(const e of editions){
