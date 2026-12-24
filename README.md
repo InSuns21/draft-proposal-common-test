@@ -38,3 +38,5 @@ npm run serve
 - 依存関係はCIで生成したロックファイルで固定。CI成功時には静的プレビュー、検証用スクリーンショットをActionsのアーティファクトとして保存。
 
 サイト設計の詳細: [SITE_ARCHITECTURE.md](docs/SITE_ARCHITECTURE.md)
+
+印刷ボタンはMathJaxの描画とフォントの読み込みを待ってから印刷を開始します。問題・解答冊子の両方をA4印刷用CSSで検証します。
