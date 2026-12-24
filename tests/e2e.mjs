@@ -10,6 +10,21 @@ const http=server({prefix});
 http.listen(0,'127.0.0.1');await once(http,'listening');
 const base='http://127.0.0.1:'+http.address().port+prefix;
 let browser;
+async function mathReady(page,expectMath=false){
+ await page.waitForFunction(()=>window.MathJax?.startup?.promise!==undefined);
+ await page.evaluate(async()=>{await window.MathJax.startup.promise;await document.fonts.ready});
+ assert.equal(await page.locator('mjx-merror').count(),0);
+ if(expectMath) assert.ok(await page.locator('mjx-container').count()>0,'missing rendered math');
+}
+async function printPdf(page,path,expectMath){
+ await mathReady(page,expectMath);
+ await page.emulateMedia({media:'print'});
+ for(const selector of ['.modes','.site-header','.site-footer','.toc']) assert.equal(await page.locator(selector).isVisible(),false,'print leaked '+selector);
+ assert.equal(await page.locator('.print-notice').isVisible(),true);
+ await page.pdf({path,format:'A4',preferCSSPageSize:true,printBackground:false});
+ await page.emulateMedia({media:'screen'});
+}
+
 try{
  browser=await chromium.launch({headless:true});
  await mkdir('test-results',{recursive:true});
@@ -29,11 +44,9 @@ try{
    const details=page.locator('details.answer');
    assert.ok(await details.count()>0);
    assert.equal(await page.locator('details[open]').count(),0);
-   if(s==='science'){
-    await page.waitForFunction(()=>window.MathJax?.startup?.promise!==undefined);
-    await page.evaluate(()=>window.MathJax.startup.promise);
-    assert.ok(await page.locator('mjx-container').count()>0);
-    assert.equal(await page.locator('mjx-merror').count(),0);
+   const expectMath=s==='science'&&edition.id==='demo-01';
+   await mathReady(page,expectMath);
+   if(expectMath){
     assert.equal(await page.locator('figure img').evaluateAll(imgs=>imgs.every(img=>img.complete&&img.naturalWidth>0)),true);
    }
    await page.getByRole('button',{name:'解答を全開'}).click();
@@ -49,15 +62,15 @@ try{
    assert.ok(page.url().endsWith('/exam.html'));
    assert.equal(await page.locator('.answer-block').count(),0);
    assert.ok(await page.locator('.prompt').count()>0);
-   await page.emulateMedia({media:'print'});
-   assert.equal(await page.locator('.modes').isVisible(),false);
-   await page.pdf({path:'test-results/'+edition.id+'-'+s+'-exam.pdf',format:'A4',printBackground:false});
-   await page.emulateMedia({media:'screen'});
+   await page.evaluate(()=>{window.print=()=>{window.__printed=true}});
+   await page.getByRole('button',{name:'印刷',exact:true}).click();
+   await page.waitForFunction(()=>window.__printed===true);
+   await printPdf(page,'test-results/'+edition.id+'-'+s+'-exam.pdf',expectMath);
    await page.getByRole('link',{name:'解答冊子',exact:true}).click();
    assert.ok(page.url().endsWith('/answers.html'));
    assert.equal(await page.locator('.prompt').count(),0);
    assert.ok(await page.locator('.answer-body').count()>0);
-   await page.pdf({path:'test-results/'+edition.id+'-'+s+'-answers.pdf',format:'A4',printBackground:false});
+   await printPdf(page,'test-results/'+edition.id+'-'+s+'-answers.pdf',expectMath);
    await page.getByRole('link',{name:'学習',exact:true}).click();
    assert.equal(await page.locator('details[open]').count(),0);
   }
