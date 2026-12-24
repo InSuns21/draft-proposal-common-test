@@ -12,6 +12,29 @@
 - [作問・想定解答テンプレート](docs/QUESTION_TEMPLATE.md)
 - [年度テーマ候補](docs/THEME_BANK.md)
 
-現在はPhase 0（初期設計）。サイト実装と問題制作は未着手です。
+Phase 1では静的サイト基盤と4科目の短い動作確認用サンプルを実装します。サンプルは300分の本試験ではありません。正式な問題制作はPhase 2以降です。
 
 参考プロジェクト: [19世紀科学総合問題](https://github.com/InSuns21/19c_science_comprehensive_question)
+
+
+## 開発・検証
+
+Node.js 22、npm が必要です。
+
+```sh
+npm install --ignore-scripts --no-audit --no-fund
+npx playwright install chromium
+npm run check
+npm run serve
+```
+
+ブラウザで http://localhost:4173/ を開きます。生成物は `dist/` に出力します。MathJaxはローカル配信し、外部CDNを必要としません。静的サイトのため、公開した解答を技術的に秘匿することはできません。
+
+- `npm run validate`: コンテンツ構造・配点・時間・資料参照の検査
+- `npm run build`: 静的HTML生成
+- `npm run test:e2e`: Chromiumによる生成済みサイトの検査
+- `npm run check`: 単体テスト・検証・生成・E2E
+- GitHub ActionsのCIはPRとmainで実行。Pages公開はPhase 4を想定し手動実行（Settings → Pages → Source を GitHub Actions に設定後）。公開ワークフローでも検証を行います。
+- 依存関係は直接依存のバージョンを固定。ロックファイルはnpmに接続できる環境で生成し、次のPRでコミットすること。
+
+サイト設計の詳細: [SITE_ARCHITECTURE.md](docs/SITE_ARCHITECTURE.md)
