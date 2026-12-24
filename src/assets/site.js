@@ -3,6 +3,15 @@ document.addEventListener('DOMContentLoaded',()=>{
  for(const toc of document.querySelectorAll('details.toc')){
   const sync=()=>{toc.open=wide.matches};
   sync();wide.addEventListener('change',sync);
+  const markCurrent=()=>{
+   for(const a of toc.querySelectorAll('a[href^="#"]')){
+    if(a.hash===location.hash)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+   }
+  };
+  markCurrent();
+  window.addEventListener('hashchange',markCurrent);
+  window.addEventListener('popstate',markCurrent);
   toc.addEventListener('click',event=>{
    const link=event.target.closest('a[href^="#"]');
    if(!link)return;
@@ -10,7 +19,8 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(!target)return;
    event.preventDefault();
    if(!wide.matches)toc.open=false;
-   history.pushState(null,'',link.hash);
+   if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+   markCurrent();
    target.focus({preventScroll:true});
    target.scrollIntoView({block:'start'});
   });

@@ -34,6 +34,15 @@ try{
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
  await page.goto(base);
  assert.equal(await page.locator('h1').textContent(),'共通テスト試案');
+ assert.ok(await page.locator('.home-primary .exam-index > li').count()>0);
+ assert.equal(await page.locator('.home-secondary .guide-index > li').count(),5);
+ assert.equal(await page.locator('.home-secondary a').count(),14);
+ assert.ok(await page.locator('.home-primary .exam-subject-links a').count()>=4);
+ assert.ok(await page.evaluate(()=>Boolean(document.querySelector('.home-primary').compareDocumentPosition(document.querySelector('.home-secondary'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+ await page.setViewportSize({width:360,height:900});
+ assert.ok(await page.evaluate(()=>document.querySelector('.home-primary').getBoundingClientRect().bottom<=document.querySelector('.home-secondary').getBoundingClientRect().top));
+ await page.setViewportSize({width:1280,height:900});
+ assert.ok(await page.evaluate(()=>document.querySelector('.home-primary').getBoundingClientRect().right<=document.querySelector('.home-secondary').getBoundingClientRect().left));
  await page.screenshot({path:'test-results/home.png',fullPage:true});
  for(const s of Object.keys(subjects)){
   await page.getByRole('navigation',{name:'科目一覧'}).getByRole('link',{name:subjects[s],exact:true}).click();
@@ -126,6 +135,16 @@ try{
     const first=toc.locator('a').first();const fragment=await first.getAttribute('href');
     await first.focus();await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),fragment.slice(1));
+    assert.equal(await toc.locator('a[aria-current="location"]').getAttribute('href'),fragment);
+    assert.ok(await toc.locator('.toc-list > li > a').count()>0);
+    const sub=toc.locator('.toc-sublist a').first();
+    assert.ok(await sub.count()>0,'missing nested TOC '+name);
+    if(width<1024)assert.equal(await toc.evaluate(el=>el.open),false);
+    if(width<1024){await toc.locator('summary').focus();await page.keyboard.press('Enter')}
+    const subFragment=await sub.getAttribute('href');
+    await sub.focus();await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),subFragment.slice(1));
+    assert.equal(await toc.locator('a[aria-current="location"]').getAttribute('href'),subFragment);
     if(width<1024)assert.equal(await toc.evaluate(el=>el.open),false);
     else assert.ok(await page.evaluate(()=>document.querySelector('.toc').getBoundingClientRect().right<=document.querySelector('.reading-content').getBoundingClientRect().left),'toc not left');
    }
