@@ -1,5 +1,7 @@
 # 制作計画
 
+個別制作計画の管理は [plan/README.md](plan/README.md) に従う。[plan/tasks.json](plan/tasks.json) が登録ID・依存関係の正本で、[未着手](plan/)・[進行中](plan_progress/)・[完了](plan_done/) の所在で状態を判定する。以下は従来のサイト全体のロードマップとして保持し、個別計画の進捗分母には含めない。年度候補は [docs/THEME_BANK.md](docs/THEME_BANK.md) を参照する。
+
 状態: Phase 1実装（2026-12-24）。本書のPhase 2以降は計画。実装・CI・公開の完了はPRの検証結果で判断する。
 
 ## 目標

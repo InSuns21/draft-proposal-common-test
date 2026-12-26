@@ -8,7 +8,8 @@
 
 - [AGENTS.md](AGENTS.md) — 作問・検証・開発の規約
 - [DESIGN.md](DESIGN.md) — UI・配色・明暗・余白・アクセシビリティの共通規約
-- [PLAN.md](PLAN.md) — サイト制作計画
+- [PLAN.md](PLAN.md) — サイト制作ロードマップ
+- [plan/README.md](plan/README.md) — 個別計画・claim運用（[台帳](plan/tasks.json)、[進行中](plan_progress/)、[完了](plan_done/)）
 - [試験制度・科目仕様](docs/EXAM_SPEC.md)
 - [作問・想定解答テンプレート](docs/QUESTION_TEMPLATE.md)
 - [年度テーマ候補](docs/THEME_BANK.md)
@@ -34,7 +35,8 @@ npm run serve
 - `npm run validate`: コンテンツ構造・配点・時間・資料参照の検査
 - `npm run build`: 静的HTML生成
 - `npm run test:e2e`: Chromiumによる生成済みサイトの検査
-- `npm run check`: 単体テスト・検証・生成・E2E
+- `npm run check:plans`: 個別計画の整合性・依存関係・状態・進捗
+- `npm run check`: 計画台帳・単体テスト・検証・生成・E2E
 - GitHub ActionsのCIはPRとmainで実行。Pages公開はmainへのpushで自動実行し、手動実行も可能です（初回は Settings → Pages → Source を GitHub Actions に設定）。公開ワークフローでも検証を行います。
 - 依存関係はCIで生成したロックファイルで固定。CI成功時には静的プレビュー、検証用スクリーンショットをActionsのアーティファクトとして保存。
 
